@@ -1,0 +1,21 @@
+
+# Virtual environments
+venv/
+venv312/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Dataset
+data/creditcard.csv
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment variables
+.env

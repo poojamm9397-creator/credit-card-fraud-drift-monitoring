@@ -1,0 +1,9 @@
+Metric,Value
+Baseline ROC-AUC,0.972083
+Drifted ROC-AUC,0.956234
+Baseline PR-AUC,0.718971
+Drifted PR-AUC,0.718065
+Baseline Fraud Recall,0.92
+Drifted Fraud Recall,0.9
+Baseline Fraud Precision,0.06
+Drifted Fraud Precision,0.04
