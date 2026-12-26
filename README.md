@@ -58,13 +58,25 @@ Run all commands from the project root folder with your virtual environment acti
    python run_monitoring.py
    ```
 
-3. Launch the dashboard:
+3. Start the FastAPI server in a separate terminal:
 
-   ```bash
-   streamlit run source/dashboard.py
-   ```
+```bash
+uvicorn source.api:app --reload
+```
 
-4. Open the local URL displayed in the terminal.
+The API will be available at:
+
+- API documentation: http://127.0.0.1:8000/docs
+- Get drift alerts: http://127.0.0.1:8000/alerts
+- Get monitoring summary: http://127.0.0.1:8000/summary
+
+4. Launch the Streamlit dashboard in another terminal:
+
+```bash
+streamlit run source/dashboard.py
+```
+
+5. Open the local URL displayed in the terminal.
 
 ### Monitoring Workflow
 
@@ -72,6 +84,7 @@ Run all commands from the project root folder with your virtual environment acti
 - Detects feature-level data drift using the KS test.
 - Classifies drift as Stable, Warning, or Critical.
 - Saves current alerts and historical monitoring results.
+- Exposes current drift alerts and monitoring summaries through FastAPI.
 - Displays monitoring analytics through Streamlit.
 
 ## Key Findings
