@@ -19,3 +19,12 @@ Thumbs.db
 
 # Environment variables
 .env
+
+# VS Code workspace files
+.vs/
+
+# Generated incoming transaction data
+incoming_data/
+
+# Temporary Jupyter notebook
+Untitled.ipynb
