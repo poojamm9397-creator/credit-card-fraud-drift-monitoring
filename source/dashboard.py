@@ -27,6 +27,16 @@ summary = pd.read_csv(
     "notebook/models/drift_monitoring_summary.csv"
 )
 
+# Load automated drift alerts
+drift_alert = pd.read_csv(
+    "notebook/models/drift_alert.csv"
+)
+
+# Load drift alert history
+alert_history = pd.read_csv(
+    "notebook/models/drift_alert_history.csv"
+)
+
 # Display key metrics
 col1, col2, col3 = st.columns(3)
 
@@ -40,18 +50,136 @@ col2.metric(
     round(comparison.loc["ROC_AUC", "Drifted"], 4)
 )
 
+drifted_recall = summary.loc[
+    summary["Metric"] == "Drifted Fraud Recall",
+    "Value"
+].iloc[0]
+
 col3.metric(
-    "Fraud Recall",
-    "90%"
+    "Drifted Fraud Recall",
+    f"{drifted_recall:.2%}"
 )
 
 # Performance comparison
 st.subheader("Model Performance Comparison")
 
+# Automated Data Drift Alert
+st.subheader("Automated Data Drift Alert")
+
+for _, row in drift_alert.iterrows():
+
+    if row["Alert Status"] == "Critical":
+        st.error(
+            f"CRITICAL DRIFT DETECTED in {row['Feature']} feature"
+        )
+
+    elif row["Alert Status"] == "Warning":
+        st.warning(
+            f"WARNING: Drift detected in {row['Feature']} feature"
+        )
+
+    else:
+        st.success(
+            f"STABLE: No significant drift in {row['Feature']} feature"
+        )
+
+st.dataframe(drift_alert)
+
 st.dataframe(comparison)
 
 # Performance chart
 st.subheader("Performance Visualization")
+
+# Drift Alert History
+st.subheader("Drift Alert History")
+
+st.dataframe(
+    alert_history,
+    use_container_width=True
+)
+
+# Latest Monitoring Results
+st.subheader("Latest Monitoring Results")
+
+latest_total = len(drift_alert)
+
+latest_critical = (
+    drift_alert["Alert Status"] == "Critical"
+).sum()
+
+latest_warning = (
+    drift_alert["Alert Status"] == "Warning"
+).sum()
+
+latest_stable = (
+    drift_alert["Alert Status"] == "Stable"
+).sum()
+
+col1, col2, col3, col4 = st.columns(4)
+
+col1.metric("Latest Features Checked", latest_total)
+col2.metric("Critical Alerts", latest_critical)
+col3.metric("Warnings", latest_warning)
+col4.metric("Stable Features", latest_stable)
+
+st.dataframe(
+    drift_alert,
+    use_container_width=True
+)
+
+# Drift Alert Analytics
+st.subheader("Drift Alert Analytics")
+
+total_alerts = len(alert_history)
+
+critical_count = (
+    alert_history["Alert Status"] == "Critical"
+).sum()
+
+warning_count = (
+    alert_history["Alert Status"] == "Warning"
+).sum()
+
+stable_count = (
+    alert_history["Alert Status"] == "Stable"
+).sum()
+
+col1, col2, col3, col4 = st.columns(4)
+
+col1.metric("Total Alerts", total_alerts)
+col2.metric("Critical", critical_count)
+col3.metric("Warning", warning_count)
+col4.metric("Stable", stable_count)
+
+# Alert Status Distribution
+st.subheader("Alert Status Distribution")
+
+alert_counts = (
+    alert_history["Alert Status"]
+    .value_counts()
+    .reindex(
+        ["Critical", "Warning", "Stable"],
+        fill_value=0
+    )
+)
+
+st.bar_chart(alert_counts)
+
+# Feature-Level Drift Analytics
+st.subheader("Feature-Level Drift Analytics")
+
+feature_counts = alert_history["Feature"].value_counts()
+
+if not feature_counts.empty:
+    most_affected_feature = feature_counts.idxmax()
+    st.metric(
+        "Most Frequently Drifted Feature",
+        most_affected_feature
+    )
+
+    st.bar_chart(feature_counts)
+else:
+    st.info("No drift history available yet.")
 
 fig, ax = plt.subplots(figsize=(10, 5))
 

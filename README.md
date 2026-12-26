@@ -44,15 +44,35 @@ The Streamlit dashboard displays:
 
 ## How to Run
 
+Run all commands from the project root folder with your virtual environment activated.
+
 1. Install dependencies:
 
-   `pip install -r requirements.txt`
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-2. Launch the dashboard:
+2. Run the complete monitoring workflow:
 
-   `streamlit run source/dashboard.py`
+   ```bash
+   python run_monitoring.py
+   ```
 
-3. Open the local URL displayed in the terminal.
+3. Launch the dashboard:
+
+   ```bash
+   streamlit run source/dashboard.py
+   ```
+
+4. Open the local URL displayed in the terminal.
+
+### Monitoring Workflow
+
+- Generates simulated incoming transactions.
+- Detects feature-level data drift using the KS test.
+- Classifies drift as Stable, Warning, or Critical.
+- Saves current alerts and historical monitoring results.
+- Displays monitoring analytics through Streamlit.
 
 ## Key Findings
 The baseline model achieved a ROC-AUC of approximately 0.9721 and fraud recall of 92%.
