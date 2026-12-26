@@ -3,6 +3,7 @@ import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
 import requests
+import os
 
 # Page configuration
 st.set_page_config(
@@ -29,7 +30,10 @@ summary = pd.read_csv(
 )
 
 # Load automated drift alerts through FastAPI
-API_URL = "http://127.0.0.1:8000"
+API_URL = os.getenv(
+    "API_URL",
+    "http://127.0.0.1:8000"
+)
 
 try:
     response = requests.get(
