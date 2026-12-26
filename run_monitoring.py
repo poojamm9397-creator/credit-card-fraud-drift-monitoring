@@ -1,13 +1,21 @@
 
 import subprocess
 import sys
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
 
 def run_script(script_name):
+    script_path = BASE_DIR / script_name
+
     print(f"\nRunning {script_name}...")
-    result = subprocess.run(
-        [sys.executable, script_name],
+
+    subprocess.run(
+        [sys.executable, str(script_path)],
+        cwd=BASE_DIR,
         check=True
     )
+
     print(f"{script_name} completed successfully.")
 
 if __name__ == "__main__":

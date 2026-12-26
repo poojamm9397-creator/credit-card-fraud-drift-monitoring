@@ -49,6 +49,18 @@ alert_history = pd.read_csv(
     "notebook/models/drift_alert_history.csv"
 )
 
+# Convert timestamps and show newest records first
+alert_history["Detected At"] = pd.to_datetime(
+    alert_history["Detected At"],
+    errors="coerce"
+)
+
+alert_history = (
+    alert_history
+    .sort_values("Detected At", ascending=False)
+    .reset_index(drop=True)
+)
+
 # Fetch monitoring summary from FastAPI
 try:
     summary_response = requests.get(
@@ -109,6 +121,18 @@ metric4.metric(
     "Stable Features",
     api_summary.get("stable_features", 0)
 )
+
+# Display latest monitoring timestamp
+if "Detected At" in drift_alert.columns:
+    latest_timestamp = pd.to_datetime(
+        drift_alert["Detected At"],
+        errors="coerce"
+    ).max()
+
+    if pd.notna(latest_timestamp):
+        st.info(
+            f"Last Monitoring Run: {latest_timestamp.strftime('%d-%m-%Y %H:%M:%S')}"
+        )
 
 # Performance comparison
 st.subheader("Model Performance Comparison")
