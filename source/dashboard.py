@@ -2,6 +2,7 @@
 import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
+import requests
 
 # Page configuration
 st.set_page_config(
@@ -27,15 +28,39 @@ summary = pd.read_csv(
     "notebook/models/drift_monitoring_summary.csv"
 )
 
-# Load automated drift alerts
-drift_alert = pd.read_csv(
-    "notebook/models/drift_alert.csv"
-)
+# Load automated drift alerts through FastAPI
+API_URL = "http://127.0.0.1:8000"
+
+try:
+    response = requests.get(
+        f"{API_URL}/alerts",
+        timeout=10
+    )
+    response.raise_for_status()
+
+    drift_alert = pd.DataFrame(response.json())
+
+except requests.RequestException as error:
+    st.error(f"Unable to fetch drift alerts from API: {error}")
+    st.stop()
 
 # Load drift alert history
 alert_history = pd.read_csv(
     "notebook/models/drift_alert_history.csv"
 )
+
+# Fetch monitoring summary from FastAPI
+try:
+    summary_response = requests.get(
+        f"{API_URL}/summary",
+        timeout=10
+    )
+    summary_response.raise_for_status()
+    api_summary = summary_response.json()
+
+except requests.RequestException as error:
+    st.error(f"Unable to fetch monitoring summary: {error}")
+    st.stop()
 
 # Display key metrics
 col1, col2, col3 = st.columns(3)
@@ -58,6 +83,31 @@ drifted_recall = summary.loc[
 col3.metric(
     "Drifted Fraud Recall",
     f"{drifted_recall:.2%}"
+)
+
+# Live Drift Monitoring Summary
+st.subheader("Live Drift Monitoring Summary")
+
+metric1, metric2, metric3, metric4 = st.columns(4)
+
+metric1.metric(
+    "Features Checked",
+    api_summary.get("total_features", 0)
+)
+
+metric2.metric(
+    "Critical Alerts",
+    api_summary.get("critical_alerts", 0)
+)
+
+metric3.metric(
+    "Warnings",
+    api_summary.get("warning_alerts", 0)
+)
+
+metric4.metric(
+    "Stable Features",
+    api_summary.get("stable_features", 0)
 )
 
 # Performance comparison
